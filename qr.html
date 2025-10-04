@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Generate Unique 5-Digit QR Code</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsSHA/3.2.0/sha.js"></script>
+</head>
+<body>
+  <h2>User Details QR Code Generator</h2>
+
+  <form id="userForm">
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required /><br /><br />
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" name="age" required min="1" /><br /><br />
+
+    <label for="gender">Gender:</label>
+    <select id="gender" name="gender" required>
+      <option value="">Select</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="Other">Other</option>
+    </select><br /><br />
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email" required /><br /><br />
+
+    <label for="location">Location:</label>
+    <input type="text" id="location" name="location" required /><br /><br />
+
+    <button type="submit">Generate QR Code</button>
+  </form>
+
+  <br />
+  <canvas id="qrcode"></canvas>
+
+  <script>
+    // Function to generate a 5-digit unique number based on SHA-256 hash
+    function generate5DigitNumber(input) {
+      const shaObj = new jsSHA("SHA-256", "TEXT");
+      shaObj.update(input);
+      const hash = shaObj.getHash("HEX");
+
+      // Extract digits to form a 5-digit number
+      let decimalStr = '';
+      for (let i = 0; i < hash.length && decimalStr.length < 5; i++) {
+        const char = hash.charAt(i);
+        if (!isNaN(char)) {
+          decimalStr += char;
+        }
+      }
+      // Pad with zeros if less than 5 digits
+      while (decimalStr.length < 5) {
+        decimalStr += '0';
+      }
+      return decimalStr;
+    }
+
+    document.getElementById('userForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const gender = document.getElementById('gender').value;
+      const email = document.getElementById('email').value.trim();
+      const location = document.getElementById('location').value.trim();
+
+      const combinedStr = name + '|' + age + '|' + gender + '|' + email + '|' + location;
+      const unique5Digit = generate5DigitNumber(combinedStr);
+
+      QRCode.toCanvas(document.getElementById('qrcode'), unique5Digit, function(error) {
+        if (error) console.error(error);
+        else console.log('QR Code generated: ' + unique5Digit);
+      });
+    });
+  </script>
+</body>
+</html>
